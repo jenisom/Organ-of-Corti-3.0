@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organ of Corti — Sound Transduction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111620;
+    --surface2: #181f2e;
+    --border: rgba(120,160,255,0.12);
+    --border2: rgba(120,160,255,0.22);
+    --text: #d6dff0;
+    --muted: #7a8aaa;
+    --accent: #5b9cf6;
+    --accent2: #38bdf8;
+    --warm: #f97316;
+    --warm2: #fbbf24;
+    --teal: #2dd4bf;
+    --pink: #e879a1;
+    --green: #4ade80;
+    --purple: #a78bfa;
+    --glow-blue: rgba(91,156,246,0.18);
+    --glow-warm: rgba(249,115,22,0.22);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .hero {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(91,156,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: #eef2ff;
+    margin-bottom: 0.75rem;
+  }
+  h1 em { color: var(--accent2); font-style: italic; }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto 2rem;
+  }
+
+  /* Freq slider */
+  .freq-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    max-width: 740px;
+    margin: 0 auto 2.5rem;
+  }
+  .freq-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+  }
+  .freq-label { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .freq-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent2);
+    line-height: 1;
+  }
+  .freq-unit { font-size: 14px; color: var(--muted); margin-left: 4px; }
+  .freq-desc { font-size: 13px; color: var(--muted); margin-top: 0.5rem; font-style: italic; }
+
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    margin: 0.75rem 0;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--accent) var(--pct, 50%), var(--surface2) var(--pct, 50%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent2);
+    border: 2px solid var(--bg);
+    margin-top: -7px;
+    box-shadow: 0 0 8px rgba(56,189,248,0.5);
+  }
+  input[type=range]::-moz-range-track {
+    height: 4px; border-radius: 2px; background: var(--surface2);
+  }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent2); border: 2px solid var(--bg); box-shadow: 0 0 8px rgba(56,189,248,0.5);
+  }
+  .freq-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Cochlea canvas */
+  .cochlea-section {
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    padding: 0 1rem;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  #cochlea-svg { width: 100%; display: block; }
+
+  /* Stepper */
+  .steps-section {
+    max-width: 800px;
+    margin: 0 auto 3rem;
+    padding: 0 1rem;
+  }
+  .step-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    transition: all 0.25s;
+    flex-shrink: 0;
+  }
+  .step-dot.active { background: var(--accent2); border-color: var(--accent2); box-shadow: 0 0 8px rgba(56,189,248,0.6); }
+  .step-dot:hover { background: var(--accent); border-color: var(--accent); }
+  .step-counter { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+  .step-card.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: #eef2ff;
+    margin-bottom: 0.5rem;
+  }
+  .step-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.1em;
+  }
+  .step-body { color: var(--text); line-height: 1.7; margin-bottom: 1.25rem; font-size: 15px; }
+  .step-detail {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .step-detail strong { color: var(--accent2); }
+
+  .step-svg-wrap { margin: 1.25rem 0; border-radius: 12px; overflow: hidden; background: var(--surface2); border: 1px solid var(--border); }
+  .step-svg-wrap svg { display: block; width: 100%; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 0.5rem; }
+  .btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.18s;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent2); }
+  .btn.primary { background: rgba(91,156,246,0.12); border-color: var(--accent); color: var(--accent2); }
+  .btn.primary:hover { background: rgba(91,156,246,0.22); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* Hair cell animation */
+  .hc-demo {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    margin: 1rem 0;
+    text-align: center;
+  }
+  #hc-canvas { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+
+  /* K-V channel anim */
+  @keyframes ionflow {
+    0% { opacity: 0; transform: translateX(-12px); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(12px); }
+  }
+  @keyframes deflect {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(var(--angle, 15deg)); }
+  }
+  @keyframes waveAnim {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-20px); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; r: 4; }
+    50% { opacity: 1; r: 6; }
+  }
+  @keyframes signalPulse {
+    0% { stroke-dashoffset: 200; opacity: 0; }
+    10% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  .glossary {
+    max-width: 800px;
+    margin: 0 auto 4rem;
+    padding: 0 1rem;
+  }
+  .gloss-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 1rem;
+  }
+  .gloss-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .gloss-term { font-weight: 700; color: var(--accent2); font-size: 13px; margin-bottom: 4px; }
+  .gloss-def { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* Tone generator */
+  .tone-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .play-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: rgba(91,156,246,0.1);
+    color: var(--accent2);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .play-btn:hover { background: rgba(91,156,246,0.22); }
+  .play-btn.playing { background: rgba(249,115,22,0.15); border-color: var(--warm); color: var(--warm); }
+  .wave-select {
+    display: flex; gap: 4px;
+  }
+  .wave-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wave-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .wave-btn.active { background: rgba(91,156,246,0.12); border-color: var(--accent); color: var(--accent2); }
+  .vol-row {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 120px;
+  }
+  .vol-icon { font-size: 14px; color: var(--muted); }
+  .tone-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  #vol-slider { flex: 1; }
+
+  @media (max-width: 600px) {
+    .freq-panel, .step-card { padding: 1rem 1.25rem; }
+    h1 { font-size: 1.9rem; }
+    .freq-value { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <p class="eyebrow">inner ear · auditory neuroscience</p>
+  <h1>The <em>Organ of Corti</em><br>Turns Waves into Sound</h1>
+  <p class="subtitle">Explore how pressure waves traveling through the cochlea are converted into electrical nerve signals — the process your brain interprets as sound.</p>
+</section>
+
+<!-- ─── FREQUENCY CONTROL ─── -->
+<div class="cochlea-section">
+  <div class="section-label">interactive — tune the frequency</div>
+  <div class="freq-panel">
+    <div class="freq-header">
+      <span class="freq-label">input frequency</span>
+      <div>
+        <span class="freq-value" id="freqDisplay">2000</span>
+        <span class="freq-unit">Hz</span>
+      </div>
+    </div>
+    <input type="range" id="freqSlider" min="20" max="20000" value="2000" step="10">
+    <div class="freq-ticks">
+      <span>20 Hz</span><span>500</span><span>2 kHz</span><span>8 kHz</span><span>20 kHz</span>
+    </div>
+    <p class="freq-desc" id="freqDesc">A mid-range tone — similar to a human voice or telephone ring.</p>
+
+    <div class="tone-row">
+      <button class="play-btn" id="playBtn" title="Play / Stop tone" onclick="toggleTone()">▶</button>
+      <span class="tone-label">waveform:</span>
+      <div class="wave-select">
+        <button class="wave-btn active" data-wave="sine" onclick="setWave('sine', this)">sine</button>
+        <button class="wave-btn" data-wave="square" onclick="setWave('square', this)">square</button>
+        <button class="wave-btn" data-wave="triangle" onclick="setWave('triangle', this)">triangle</button>
+        <button class="wave-btn" data-wave="sawtooth" onclick="setWave('sawtooth', this)">saw</button>
+      </div>
+      <div class="vol-row">
+        <span class="vol-icon" style="font-size:14px">🔉</span>
+        <input type="range" id="vol-slider" min="0" max="100" value="40" step="1" oninput="setVolume(this.value)">
+        <span class="vol-icon" style="font-size:14px">🔊</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── COCHLEA SVG ─── -->
+<div class="cochlea-section">
+  <div class="section-label">tonotopic map — basilar membrane</div>
+  <svg id="cochlea-svg" viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bm-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#f97316"/>
+        <stop offset="30%" stop-color="#f97316" stop-opacity="0.7"/>
+        <stop offset="60%" stop-color="#5b9cf6" stop-opacity="0.7"/>
+        <stop offset="100%" stop-color="#5b9cf6"/>
+      </linearGradient>
+      <filter id="glow-f">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Stapes / oval window -->
+    <ellipse cx="32" cy="100" rx="18" ry="32" fill="none" stroke="#7a8aaa" stroke-width="1.5"/>
+    <ellipse cx="32" cy="100" rx="9" ry="20" fill="rgba(91,156,246,0.15)" stroke="#5b9cf6" stroke-width="1"/>
+    <text x="32" y="160" text-anchor="middle" font-family="Lato" font-size="10" fill="#7a8aaa">Oval window</text>
+    <text x="32" y="172" text-anchor="middle" font-family="Lato" font-size="10" fill="#7a8aaa">(stapes)</text>
+
+    <!-- Basilar membrane body -->
+    <rect x="58" y="74" width="640" height="52" rx="6" fill="rgba(24,31,46,0.8)" stroke="rgba(120,160,255,0.18)" stroke-width="1"/>
+    <!-- BM gradient fill showing stiffness -->
+    <rect x="58" y="78" width="640" height="44" rx="4" fill="url(#bm-grad)" opacity="0.22"/>
+
+    <!-- Basilar membrane label -->
+    <text x="378" y="156" text-anchor="middle" font-family="Lato" font-size="11" fill="#7a8aaa">← Basilar membrane (unrolled cochlea) →</text>
+    <text x="378" y="170" text-anchor="middle" font-family="Lato" font-size="10" fill="#5b6880">Stiff &amp; narrow at base                              Wide &amp; floppy at apex</text>
+
+    <!-- Tick marks for freq regions -->
+    <g font-family="DM Mono,monospace" font-size="9.5" fill="#7a8aaa">
+      <!-- base 20kHz -->
+      <line x1="80" y1="74" x2="80" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="80" y="62" text-anchor="middle">20k</text>
+      <!-- 10k -->
+      <line x1="160" y1="74" x2="160" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="160" y="62" text-anchor="middle">10k</text>
+      <!-- 4k -->
+      <line x1="278" y1="74" x2="278" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="278" y="62" text-anchor="middle">4k</text>
+      <!-- 2k -->
+      <line x1="390" y1="74" x2="390" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="390" y="62" text-anchor="middle">2k</text>
+      <!-- 1k -->
+      <line x1="490" y1="74" x2="490" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="490" y="62" text-anchor="middle">1k</text>
+      <!-- 500 -->
+      <line x1="570" y1="74" x2="570" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="570" y="62" text-anchor="middle">500</text>
+      <!-- 200 -->
+      <line x1="638" y1="74" x2="638" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="638" y="62" text-anchor="middle">200</text>
+      <!-- apex 20Hz -->
+      <line x1="690" y1="74" x2="690" y2="66" stroke="#7a8aaa" stroke-width="1"/>
+      <text x="690" y="62" text-anchor="middle">20</text>
+    </g>
+    <text x="58" y="56" font-family="DM Mono,monospace" font-size="9" fill="#5b6880">Hz →</text>
+
+    <!-- Peak marker — controlled by JS -->
+    <g id="peak-marker">
+      <rect id="peak-rect" x="370" y="72" width="40" height="56" rx="4" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="peak-line" x1="390" y1="128" x2="390" y2="148" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text id="peak-text" x="390" y="185" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#38bdf8">2 kHz</text>
+      <!-- Glow dot -->
+      <circle id="peak-dot" cx="390" cy="100" r="5" fill="#38bdf8" opacity="0.9" filter="url(#glow-f)">
+        <animate attributeName="r" values="4;7;4" dur="1.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.9;0.4;0.9" dur="1.4s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Apex label -->
+    <text x="720" y="104" font-family="Lato" font-size="10" fill="#7a8aaa">Apex</text>
+    <text x="68" y="104" font-family="Lato" font-size="10" fill="#7a8aaa">Base</text>
+  </svg>
+</div>
+
+<!-- ─── STEP-BY-STEP STEPPER ─── -->
+<div class="steps-section">
+  <div class="section-label">step-by-step transduction</div>
+
+  <div class="step-nav" id="stepNav"></div>
+
+  <!-- Step 0: Sound waves -->
+  <div class="step-card active" data-step="0">
+    <span class="step-tag" style="background:rgba(249,115,22,0.12);color:var(--warm);border:1px solid rgba(249,115,22,0.3)">Step 1 · Acoustic</span>
+    <h2 class="step-title">Sound arrives as pressure waves</h2>
+    <p class="step-body">Sound is simply oscillating air pressure. A vibrating source — a vocal cord, a guitar string, a speaker cone — alternately compresses and rarefies the air around it, sending longitudinal pressure waves outward at ~343 m/s.</p>
+    <div class="step-detail"><strong>Key point:</strong> Frequency (Hz) determines pitch; amplitude (pressure) determines loudness. Both are encoded as distinct physical properties that the cochlea separately preserves.</div>
+
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 660 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wave-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f97316" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#f97316" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+        <!-- Source -->
+        <ellipse cx="60" cy="60" rx="22" ry="40" fill="rgba(249,115,22,0.12)" stroke="#f97316" stroke-width="1.5"/>
+        <text x="60" y="63" text-anchor="middle" font-family="Lato" font-size="10" fill="#f97316">source</text>
+        <!-- Wave arcs animated — travel rightward toward the ear -->
+        <g id="wave-group" style="animation: waveAnim 0.8s linear infinite reverse">
+          <ellipse cx="120" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="160" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.75"/>
+          <ellipse cx="200" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.6"/>
+          <ellipse cx="240" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.45"/>
+          <ellipse cx="280" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.3"/>
+          <ellipse cx="320" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.18"/>
+          <ellipse cx="360" cy="60" rx="14" ry="35" fill="none" stroke="#f97316" stroke-width="2" opacity="0.08"/>
+        </g>
+        <!-- Ear pinna -->
+        <path d="M440,30 Q470,20 480,60 Q470,100 440,90 Q450,75 445,60 Q450,45 440,30 Z" fill="rgba(120,160,255,0.08)" stroke="#5b9cf6" stroke-width="1.5"/>
+        <text x="460" y="112" text-anchor="middle" font-family="Lato" font-size="10" fill="#5b9cf6">outer ear</text>
+        <!-- Arrow from waves to ear -->
+        <line x1="395" y1="60" x2="435" y2="60" stroke="#7a8aaa" stroke-width="1" marker-end="url(#arr-gray)"/>
+        <defs><marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#7a8aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <!-- Labels -->
+        <text x="200" y="108" text-anchor="middle" font-family="DM Mono,monospace" font-size="9.5" fill="#7a8aaa">compression waves (~343 m/s in air)</text>
+        <text x="60" y="108" text-anchor="middle" font-family="Lato" font-size="9.5" fill="#7a8aaa">vibrating</text>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()" disabled>← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 1: Middle ear -->
+  <div class="step-card" data-step="1">
+    <span class="step-tag" style="background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.3)">Step 2 · Mechanical</span>
+    <h2 class="step-title">The middle ear amplifies and transmits</h2>
+    <p class="step-body">Sound funneled by the outer ear vibrates the tympanic membrane (eardrum). Three tiny ossicles — the <em>malleus</em>, <em>incus</em>, and <em>stapes</em> — form a mechanical lever system that amplifies pressure by ~22× and transmits vibration to the oval window of the fluid-filled cochlea.</p>
+    <div class="step-detail"><strong>Impedance matching:</strong> Air has very low acoustic impedance; cochlear fluid is dense. Without the ossicles, ~99.9% of sound energy would reflect at the air-fluid boundary. The middle ear bridges this gap.</div>
+    <div class="step-detail"><strong>Area amplification:</strong> The tympanic membrane (~55 mm²) is roughly 17–20× larger than the oval window (~3 mm²). Because the ossicles funnel the same total force from the large eardrum onto this much smaller surface, pressure — defined as force per unit area — rises proportionally. This hydraulic concentration effect is the primary source of the middle ear's amplification; the ossicular lever ratio contributes an additional ~1.3× on top. Together they boost pressure enough to overcome the impedance mismatch at the fluid boundary of the cochlea.</div>
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 660 150" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ear canal -->
+        <rect x="30" y="45" width="120" height="60" rx="6" fill="rgba(167,139,250,0.06)" stroke="rgba(167,139,250,0.2)" stroke-width="1"/>
+        <text x="90" y="82" text-anchor="middle" font-family="Lato" font-size="11" fill="#a78bfa">Ear canal</text>
+        <!-- Eardrum -->
+        <ellipse cx="155" cy="75" rx="8" ry="36" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/>
+        <text x="155" y="128" text-anchor="middle" font-family="Lato" font-size="9" fill="#a78bfa">Eardrum</text>
+        <!-- Ossicle chain -->
+        <rect x="170" y="62" width="120" height="26" rx="4" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+        <!-- Malleus -->
+        <rect x="174" y="68" width="28" height="14" rx="3" fill="#a78bfa" opacity="0.7"/>
+        <text x="188" y="79" text-anchor="middle" font-family="Lato" font-size="8.5" fill="#fff">Malleus</text>
+        <!-- Incus -->
+        <rect x="212" y="68" width="24" height="14" rx="3" fill="#a78bfa" opacity="0.7"/>
+        <text x="224" y="79" text-anchor="middle" font-family="Lato" font-size="8.5" fill="#fff">Incus</text>
+        <!-- Stapes -->
+        <rect x="246" y="68" width="28" height="14" rx="3" fill="#a78bfa" opacity="0.7"/>
+        <text x="260" y="79" text-anchor="middle" font-family="Lato" font-size="8.5" fill="#fff">Stapes</text>
+        <!-- Arrows between -->
+        <line x1="202" y1="75" x2="212" y2="75" stroke="white" stroke-width="1" opacity="0.4"/>
+        <line x1="236" y1="75" x2="246" y2="75" stroke="white" stroke-width="1" opacity="0.4"/>
+        <text x="230" y="128" text-anchor="middle" font-family="Lato" font-size="9" fill="#a78bfa">Ossicles (×22 amplification)</text>
+
+        <!-- Cochlea circle -->
+        <circle cx="340" cy="75" r="50" fill="rgba(45,212,191,0.07)" stroke="rgba(45,212,191,0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Oval window -->
+        <ellipse cx="294" cy="75" rx="8" ry="20" fill="rgba(45,212,191,0.2)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="294" y="128" text-anchor="middle" font-family="Lato" font-size="9" fill="#2dd4bf">Oval window</text>
+        <!-- Cochlea spiral hint -->
+        <path d="M320,62 Q340,55 358,75 Q370,90 358,105 Q345,118 330,112 Q316,106 316,92 Q316,82 326,78 Q335,75 340,80" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.5"/>
+        <text x="350" y="128" text-anchor="middle" font-family="Lato" font-size="9" fill="#2dd4bf">Cochlea</text>
+
+        <!-- Amplification arrow -->
+        <path d="M 280 40 Q 310 28 340 35" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr-warm)" stroke-dasharray="4 3"/>
+        <text x="310" y="26" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">pressure ×22</text>
+        <defs><marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Traveling wave -->
+  <div class="step-card" data-step="2">
+    <span class="step-tag" style="background:rgba(45,212,191,0.12);color:var(--teal);border:1px solid rgba(45,212,191,0.3)">Step 3 · Hydromechanical</span>
+    <h2 class="step-title">A traveling wave sweeps the basilar membrane</h2>
+    <p class="step-body">The stapes piston drives fluid waves through the scala vestibuli. These create a <strong>traveling wave</strong> that sweeps along the basilar membrane. Due to graded mechanical properties — stiff and narrow at the base, floppy and wide at the apex — each frequency produces maximal vibration at a characteristic location.</p>
+    <div class="step-detail">
+      <strong>Tonotopic map:</strong> 20 kHz peaks near the base. 20 Hz peaks near the apex. Change the frequency below to see and hear where different sounds peak — and compare how different waveforms look as pressure waves.
+    </div>
+
+    <!-- Live traveling wave canvas -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:1rem 0 0;">
+      <canvas id="tw-canvas" height="110" style="width:100%;display:block;"></canvas>
+    </div>
+
+    <!-- Step 3 local controls -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:0 0 12px 12px;border-top:none;padding:1rem 1.25rem;">
+
+      <!-- Freq slider (local, synced to global) -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.75rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;">frequency</span>
+        <input type="range" id="s3-freq" min="20" max="20000" value="2000" step="10" style="flex:1;" oninput="s3SyncFreq(this.value)">
+        <span id="s3-freq-display" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--accent2);min-width:54px;text-align:right;">2000 Hz</span>
+      </div>
+
+      <!-- Waveform selector -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:0.75rem;flex-wrap:wrap;">
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">waveform</span>
+        <button class="wave-btn active" id="s3-sine"     onclick="s3SetWave('sine',this)">sine</button>
+        <button class="wave-btn"        id="s3-square"   onclick="s3SetWave('square',this)">square</button>
+        <button class="wave-btn"        id="s3-triangle" onclick="s3SetWave('triangle',this)">triangle</button>
+        <button class="wave-btn"        id="s3-sawtooth" onclick="s3SetWave('sawtooth',this)">saw</button>
+      </div>
+
+      <!-- Waveform display canvas -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:0.75rem;">
+        <canvas id="wf-canvas" height="72" style="width:100%;display:block;"></canvas>
+      </div>
+
+      <!-- Play + volume -->
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="play-btn" id="s3-playBtn" onclick="s3ToggleTone()" title="Play / Stop">▶</button>
+        <span style="font-size:13px;color:var(--muted);">hear the tone</span>
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:100px;">
+          <span style="font-size:13px;">🔉</span>
+          <input type="range" id="s3-vol" min="0" max="100" value="40" step="1" style="flex:1;" oninput="s3SetVol(this.value)">
+          <span style="font-size:13px;">🔊</span>
+        </div>
+        <span id="s3-wave-note" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Organ of Corti anatomy -->
+  <div class="step-card" data-step="3">
+    <span class="step-tag" style="background:rgba(78,222,128,0.1);color:var(--green);border:1px solid rgba(78,222,128,0.3)">Step 4 · Anatomical</span>
+    <h2 class="step-title">The organ of Corti sits atop the basilar membrane</h2>
+    <p class="step-body">Resting on the basilar membrane is the organ of Corti — the actual sensory epithelium of the cochlea. It contains a single row of ~3,500 <strong>inner hair cells</strong> (the primary sensory cells) and three rows of ~12,000 <strong>outer hair cells</strong> (which amplify). Above everything hangs the stiff <em>tectorial membrane</em>.</p>
+    <div class="step-detail"><strong>Architecture matters:</strong> The tectorial membrane only contacts the outer hair cell stereocilia directly. Inner hair cell stereocilia are deflected by fluid shear created by the tectorial membrane's motion relative to the basilar membrane.</div>
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 660 265" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-warm2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Scala vestibuli -->
+        <rect x="40" y="8" width="590" height="38" rx="6" fill="rgba(91,156,246,0.06)" stroke="rgba(91,156,246,0.18)" stroke-width="1"/>
+        <text x="60" y="32" font-family="Lato" font-size="10.5" fill="#5b9cf6">Scala vestibuli (perilymph)</text>
+
+        <!-- Reissner's membrane (diagonal dashes) -->
+        <path d="M130,46 L40,46" fill="none" stroke="rgba(91,156,246,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <path d="M530,46 L630,46" fill="none" stroke="rgba(91,156,246,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+        <!-- Tectorial membrane — now sits low enough to contact OHC stereocilia tips at y≈68 -->
+        <path d="M130,46 Q320,36 530,46" fill="rgba(249,115,22,0.13)" stroke="#f97316" stroke-width="2"/>
+        <!-- Contact dots on OHC stereocilia tips — shows TM physically touches OHC -->
+        <circle cx="234" cy="68" r="3.5" fill="#f97316" opacity="0.85"/>
+        <circle cx="274" cy="68" r="3.5" fill="#f97316" opacity="0.85"/>
+        <circle cx="314" cy="68" r="3.5" fill="#f97316" opacity="0.85"/>
+        <!-- TM label — right side, clear of cells -->
+        <text x="548" y="40" font-family="Lato" font-size="10" fill="#f97316" text-anchor="start">Tectorial</text>
+        <text x="548" y="52" font-family="Lato" font-size="10" fill="#f97316" text-anchor="start">membrane</text>
+        <line x1="530" y1="46" x2="544" y2="44" stroke="#f97316" stroke-width="0.8" opacity="0.5"/>
+
+        <!-- Scala media -->
+        <rect x="40" y="46" width="590" height="78" rx="0" fill="rgba(45,212,191,0.04)" stroke="rgba(45,212,191,0.12)" stroke-width="1"/>
+        <!-- Scala media label — top-right to avoid cell overlap -->
+        <text x="610" y="62" font-family="Lato" font-size="9.5" fill="#2dd4bf" text-anchor="end">Scala media</text>
+        <text x="610" y="74" font-family="Lato" font-size="9.5" fill="#2dd4bf" text-anchor="end">(endolymph — high K⁺)</text>
+
+        <!-- Outer hair cells (3 rows) — body at y 95–123, tops at y 93 -->
+        <g fill="#4ade80" opacity="0.88">
+          <!-- OHC 1 -->
+          <rect x="228" y="95" width="12" height="28" rx="2"/>
+          <ellipse cx="234" cy="93" rx="9" ry="6"/>
+          <!-- OHC 2 -->
+          <rect x="268" y="95" width="12" height="28" rx="2"/>
+          <ellipse cx="274" cy="93" rx="9" ry="6"/>
+          <!-- OHC 3 -->
+          <rect x="308" y="95" width="12" height="28" rx="2"/>
+          <ellipse cx="314" cy="93" rx="9" ry="6"/>
+
+          <!-- Stereocilia on OHC — tips reach up to TM contact dots at y≈68 -->
+          <line x1="231" y1="87" x2="228" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="234" y1="87" x2="234" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="237" y1="87" x2="240" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="271" y1="87" x2="268" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="274" y1="87" x2="274" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="277" y1="87" x2="280" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="311" y1="87" x2="308" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="314" y1="87" x2="314" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+          <line x1="317" y1="87" x2="320" y2="68" stroke="#4ade80" stroke-width="1.5" opacity="0.8"/>
+        </g>
+        <!-- OHC label — below cells -->
+        <text x="274" y="244" text-anchor="middle" font-family="Lato" font-size="9.5" fill="#4ade80">Outer hair cells (×3 rows) — amplify via electromotility</text>
+
+        <!-- Inner hair cell — body y 92–122, top at y 90 -->
+        <g fill="#fbbf24" opacity="0.92">
+          <rect x="168" y="92" width="14" height="30" rx="3"/>
+          <ellipse cx="175" cy="90" rx="10" ry="8"/>
+          <!-- IHC stereocilia — do NOT reach tectorial membrane (free-standing) -->
+          <line x1="172" y1="82" x2="170" y2="70" stroke="#fbbf24" stroke-width="1.5" opacity="0.8"/>
+          <line x1="175" y1="82" x2="175" y2="68" stroke="#fbbf24" stroke-width="1.5" opacity="0.8"/>
+          <line x1="178" y1="82" x2="180" y2="70" stroke="#fbbf24" stroke-width="1.5" opacity="0.8"/>
+        </g>
+        <!-- IHC label — below cells, offset left -->
+        <text x="120" y="230" text-anchor="middle" font-family="Lato" font-size="9.5" fill="#fbbf24">Inner hair cell</text>
+        <!-- Callout line from label to IHC body -->
+        <line x1="120" y1="226" x2="155" y2="115" stroke="#fbbf24" stroke-width="0.8" opacity="0.4" stroke-dasharray="3 2"/>
+
+        <!-- IHC transduction note — right side -->
+        <rect x="370" y="88" width="240" height="38" rx="6" fill="rgba(251,191,36,0.07)" stroke="rgba(251,191,36,0.25)" stroke-width="1"/>
+        <text x="490" y="103" text-anchor="middle" font-family="Lato" font-size="9" fill="#fbbf24">⚡ Only IHCs directly transduce</text>
+        <text x="490" y="116" text-anchor="middle" font-family="Lato" font-size="9" fill="#fbbf24">fluid motion → electrical signal</text>
+        <line x1="370" y1="107" x2="185" y2="100" stroke="#fbbf24" stroke-width="0.8" opacity="0.35" stroke-dasharray="3 2"/>
+
+        <!-- Pillar cells -->
+        <rect x="198" y="105" width="26" height="18" rx="2" fill="rgba(120,160,255,0.2)" stroke="rgba(120,160,255,0.4)" stroke-width="1"/>
+        <text x="211" y="117" text-anchor="middle" font-family="Lato" font-size="7.5" fill="#7a8aaa">pillars</text>
+
+        <!-- Basilar membrane -->
+        <rect x="40" y="124" width="590" height="12" rx="3" fill="rgba(167,139,250,0.3)" stroke="#a78bfa" stroke-width="1.5"/>
+        <!-- BM label — far right, below membrane -->
+        <text x="610" y="141" font-family="Lato" font-size="9.5" fill="#a78bfa" text-anchor="end">Basilar membrane</text>
+
+        <!-- Scala tympani -->
+        <rect x="40" y="136" width="590" height="48" rx="6" fill="rgba(91,156,246,0.04)" stroke="rgba(91,156,246,0.12)" stroke-width="1"/>
+        <!-- ST label — inside, left -->
+        <text x="60" y="166" font-family="Lato" font-size="10" fill="#5b9cf6">Scala tympani (perilymph)</text>
+
+        <!-- Auditory nerve — from IHC base downward, label in tympani space -->
+        <path d="M175,122 L175,140 Q175,150 155,153 L55,153" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-warm2)"/>
+        <text x="55" y="180" font-family="Lato" font-size="9.5" fill="#f97316">Auditory nerve (CN VIII)</text>
+        <text x="55" y="193" font-family="Lato" font-size="8.5" fill="rgba(249,115,22,0.6)">(from inner hair cell only)</text>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Hair cell deflection & MET -->
+  <div class="step-card" data-step="4">
+    <span class="step-tag" style="background:rgba(232,121,161,0.12);color:var(--pink);border:1px solid rgba(232,121,161,0.3)">Step 5 · Mechanotransduction</span>
+    <h2 class="step-title">Stereocilia sway like seaweed — tip links gate ion channels</h2>
+    <p class="step-body">Each inner hair cell is crowned by a staircase of <strong>stereocilia</strong> connected by fine elastic <em>tip links</em>. Pressure waves create fluid shear that rocks the bundle back and forth like seaweed in a current. When the cilia deflect <strong>to the right</strong>, the tip links momentarily disconnect each cilium from the one to its right — that tension directly pulls open the <strong>MET channels</strong>, flooding the cell with K⁺ and Ca²⁺. When the cilia swing back <strong>left</strong>, the tip links reconnect, channels close, and ion flow stops.</p>
+    <div class="step-detail"><strong>Speed matters:</strong> MET channels open in microseconds — no second-messenger cascade. The mechanical force directly gates the channel, enabling detection of frequencies up to 20,000 Hz. Critically, it is the <em>inner</em> hair cells whose MET activity generates the electrical signal sent to the brain; outer hair cells use their motility to amplify the wave.</div>
+    <div class="hc-demo" style="position:relative;">
+      <canvas id="hc-canvas" width="680" height="280" style="width:100%;max-width:680px;display:block;margin:0 auto;cursor:pointer;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"></canvas>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center;">Animation plays automatically · click to pause / resume</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 5: Receptor potential + neurotransmitter -->
+  <div class="step-card" data-step="5">
+    <span class="step-tag" style="background:rgba(56,189,248,0.1);color:var(--accent2);border:1px solid rgba(56,189,248,0.3)">Step 6 · Electrochemical</span>
+    <h2 class="step-title">Ions flood in, generating a receptor potential</h2>
+    <p class="step-body">The open MET channels allow K⁺ and Ca²⁺ to rush into the hair cell, driven by a massive electrochemical gradient. This depolarizes the cell, creating a <strong>receptor potential</strong>. The depolarization opens voltage-gated Ca²⁺ channels at the basolateral surface, triggering release of glutamate into the synapse with the auditory nerve fiber.</p>
+    <div class="step-detail">
+      <strong>Endocochlear potential:</strong> The scala media is maintained at +80 mV (relative to perilymph) by the stria vascularis. The hair cell interior sits at −45 mV. This creates a ~125 mV driving force across the MET channel — one of the largest electrochemical gradients in the body.
+    </div>
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 660 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Endolymph zone (+80mV) -->
+        <rect x="40" y="10" width="580" height="35" rx="6" fill="rgba(45,212,191,0.08)" stroke="rgba(45,212,191,0.2)" stroke-width="1"/>
+        <text x="55" y="30" font-family="Lato" font-size="10" fill="#2dd4bf">Endolymph  +80 mV  (high K⁺)</text>
+
+        <!-- Hair cell membrane -->
+        <rect x="200" y="45" width="260" height="80" rx="8" fill="rgba(232,121,161,0.08)" stroke="#e879a1" stroke-width="1.5"/>
+        <text x="330" y="94" text-anchor="middle" font-family="Lato" font-size="11" fill="#e879a1">Hair cell  −45 mV</text>
+
+        <!-- MET channel at top -->
+        <rect x="295" y="40" width="70" height="16" rx="4" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="330" y="52" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#2dd4bf">MET channel (open)</text>
+
+        <!-- K+ / Ca2+ flowing in -->
+        <line x1="305" y1="38" x2="305" y2="56" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <line x1="330" y1="38" x2="330" y2="56" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <line x1="355" y1="38" x2="355" y2="56" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <text x="305" y="28" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#2dd4bf">K⁺</text>
+        <text x="330" y="28" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#2dd4bf">K⁺</text>
+        <text x="355" y="28" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#2dd4bf">Ca²⁺</text>
+
+        <!-- Depolarization label -->
+        <text x="330" y="78" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">depolarizing →</text>
+
+        <!-- Voltage-gated Ca channel at base -->
+        <rect x="295" y="116" width="70" height="14" rx="4" fill="rgba(249,115,22,0.2)" stroke="#f97316" stroke-width="1.5"/>
+        <text x="330" y="127" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#f97316">VGCC (Ca²⁺)</text>
+        <!-- Ca flowing down to synapse -->
+        <line x1="330" y1="130" x2="330" y2="148" stroke="#f97316" stroke-width="2" marker-end="url(#arr-orange)"/>
+        <text x="310" y="145" font-family="DM Mono,monospace" font-size="9" fill="#f97316">Ca²⁺</text>
+
+        <!-- Glutamate vesicle / synapse -->
+        <ellipse cx="330" cy="158" rx="30" ry="10" fill="rgba(249,115,22,0.15)" stroke="#f97316" stroke-width="1.2"/>
+        <text x="330" y="161" text-anchor="middle" font-family="Lato" font-size="9" fill="#f97316">glutamate</text>
+
+        <!-- Auditory nerve dendrite -->
+        <rect x="200" y="168" width="260" height="8" rx="3" fill="rgba(91,156,246,0.2)" stroke="#5b9cf6" stroke-width="1.2"/>
+        <text x="330" y="178" text-anchor="middle" font-family="Lato" font-size="9" fill="#5b9cf6">auditory nerve dendrite → brain</text>
+
+        <!-- Glutamate release arrow -->
+        <line x1="330" y1="162" x2="330" y2="168" stroke="#4ade80" stroke-width="2" marker-end="url(#arr-green)"/>
+
+        <!-- Driving force annotation -->
+        <text x="480" y="70" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">~125 mV</text>
+        <text x="480" y="82" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">driving force</text>
+        <line x1="465" y1="70" x2="462" y2="45" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="3 2"/>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Next step →</button>
+    </div>
+  </div>
+
+  <!-- Step 6: Action potential + brain -->
+  <div class="step-card" data-step="6">
+    <span class="step-tag" style="background:rgba(91,156,246,0.12);color:var(--accent);border:1px solid rgba(91,156,246,0.3)">Step 7 · Neural</span>
+    <h2 class="step-title">Action potentials race to the auditory cortex</h2>
+    <p class="step-body">Glutamate released at the ribbon synapse binds AMPA receptors on auditory nerve (type I afferent) fibers. This triggers action potentials that propagate via the cochlear branch of the vestibulocochlear nerve (CN VIII) through the cochlear nucleus, superior olivary complex, inferior colliculus, and medial geniculate body — arriving finally at the <strong>primary auditory cortex (A1)</strong> in the temporal lobe.</p>
+    <div class="step-detail"><strong>Rate coding + place coding:</strong> Frequency information is carried both by <em>which nerve fibers fire</em> (place code, from the tonotopic map) and by <em>how fast they fire</em> (rate code, for frequencies below ~4 kHz where phase-locking occurs). The brain uses both to determine pitch, timbre, and location.</div>
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-blue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#5b9cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- ── Nodes — centred on y=75, evenly spaced across 720px ── -->
+        <g font-family="Lato" font-size="9.5">
+
+          <!-- Organ of Corti  x=52 -->
+          <ellipse cx="52" cy="75" rx="40" ry="30" fill="rgba(45,212,191,0.1)" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="52" y="71" text-anchor="middle" fill="#2dd4bf">Organ of</text>
+          <text x="52" y="83" text-anchor="middle" fill="#2dd4bf">Corti</text>
+
+          <!-- CN VIII  x=148 -->
+          <rect x="108" y="61" width="80" height="28" rx="6" fill="rgba(91,156,246,0.08)" stroke="#5b9cf6" stroke-width="1.2"/>
+          <text x="148" y="73" text-anchor="middle" fill="#5b9cf6">CN VIII</text>
+          <text x="148" y="85" text-anchor="middle" fill="#7a8aaa">cochlear n.</text>
+
+          <!-- Cochlear nucleus  x=252 -->
+          <rect x="210" y="61" width="84" height="28" rx="6" fill="rgba(91,156,246,0.08)" stroke="#5b9cf6" stroke-width="1.2"/>
+          <text x="252" y="73" text-anchor="middle" fill="#5b9cf6">Cochlear</text>
+          <text x="252" y="85" text-anchor="middle" fill="#7a8aaa">nucleus</text>
+
+          <!-- SOC  x=358 -->
+          <rect x="316" y="61" width="84" height="28" rx="6" fill="rgba(91,156,246,0.08)" stroke="#5b9cf6" stroke-width="1.2"/>
+          <text x="358" y="73" text-anchor="middle" fill="#5b9cf6">Superior</text>
+          <text x="358" y="85" text-anchor="middle" fill="#7a8aaa">olive (SOC)</text>
+
+          <!-- Inferior colliculus  x=462 -->
+          <rect x="420" y="61" width="84" height="28" rx="6" fill="rgba(91,156,246,0.08)" stroke="#5b9cf6" stroke-width="1.2"/>
+          <text x="462" y="73" text-anchor="middle" fill="#5b9cf6">Inferior</text>
+          <text x="462" y="85" text-anchor="middle" fill="#7a8aaa">colliculus</text>
+
+          <!-- MGB  x=562 -->
+          <rect x="520" y="61" width="84" height="28" rx="6" fill="rgba(91,156,246,0.08)" stroke="#5b9cf6" stroke-width="1.2"/>
+          <text x="562" y="73" text-anchor="middle" fill="#5b9cf6">Med. gen.</text>
+          <text x="562" y="85" text-anchor="middle" fill="#7a8aaa">body (MGB)</text>
+
+          <!-- Auditory cortex A1  x=666 -->
+          <ellipse cx="666" cy="75" rx="44" ry="32" fill="rgba(249,115,22,0.12)" stroke="#f97316" stroke-width="2"/>
+          <text x="666" y="71" text-anchor="middle" fill="#f97316">Auditory</text>
+          <text x="666" y="83" text-anchor="middle" fill="#f97316">cortex A1</text>
+        </g>
+
+        <!-- ── Connecting arrows ── -->
+        <line x1="93"  y1="75" x2="107" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+        <line x1="195" y1="75" x2="209" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+        <line x1="295" y1="75" x2="315" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+        <line x1="401" y1="75" x2="419" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+        <line x1="505" y1="75" x2="519" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+        <line x1="605" y1="75" x2="621" y2="75" stroke="#5b9cf6" stroke-width="1.5" marker-end="url(#arr-blue2)"/>
+
+        <!-- ── Animated signal pulse ── -->
+        <circle r="5" fill="#2dd4bf" opacity="0.9">
+          <animateMotion dur="2.8s" repeatCount="indefinite" calcMode="linear">
+            <mpath href="#signal-path"/>
+          </animateMotion>
+          <animate attributeName="opacity" values="0;1;1;1;0" dur="2.8s" repeatCount="indefinite"/>
+        </circle>
+        <path id="signal-path" d="M93 75 L605 75 L621 75" fill="none" stroke="none"/>
+
+        <!-- ── Brainstem bracket — sits between nodes and bottom labels ── -->
+        <rect x="210" y="100" width="394" height="13" rx="3" fill="rgba(120,160,255,0.05)" stroke="rgba(120,160,255,0.12)" stroke-width="1"/>
+        <text x="407" y="111" text-anchor="middle" font-family="Lato" font-size="8.5" fill="#5b6880">brainstem relay stations — tonotopic map preserved throughout</text>
+
+        <!-- ── Bottom labels — each centred on its node, well below bracket ── -->
+        <text x="52"  y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#2dd4bf">hair cell</text>
+        <text x="52"  y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">source</text>
+
+        <text x="148" y="135" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#5b9cf6">vestibulocochlear</text>
+        <text x="148" y="147" text-anchor="middle" font-family="DM Mono,monospace" font-size="8.5" fill="#7a8aaa">nerve (CN VIII)</text>
+
+        <text x="252" y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">first central</text>
+        <text x="252" y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">synapse</text>
+
+        <text x="358" y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">binaural</text>
+        <text x="358" y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">processing</text>
+
+        <text x="462" y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">sound</text>
+        <text x="462" y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">localisation</text>
+
+        <text x="562" y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">thalamic</text>
+        <text x="562" y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">relay</text>
+
+        <text x="666" y="135" text-anchor="middle" font-family="Lato" font-size="9" fill="#f97316">conscious</text>
+        <text x="666" y="147" text-anchor="middle" font-family="Lato" font-size="9" fill="#f97316">perception!</text>
+
+        <!-- Ascending pathway label — centred, below node labels -->
+        <text x="360" y="172" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#5b6880">── ascending auditory pathway ──</text>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn primary" onclick="nextStep()">Outer hair cells →</button>
+    </div>
+  </div>
+
+  <!-- Step 7: OHC amplification -->
+  <div class="step-card" data-step="7">
+    <span class="step-tag" style="background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.3)">Step 8 · Amplification</span>
+    <h2 class="step-title">Outer hair cells amplify with electromotility</h2>
+    <p class="step-body">Outer hair cells (OHCs) do something extraordinary: they <em>change their length</em> in synchrony with the traveling wave. This electromotility — driven by the motor protein <strong>prestin</strong> embedded in the lateral membrane — amplifies basilar membrane motion by up to 1,000×, sharpening frequency selectivity and enabling hearing at near-threshold sound levels.</p>
+    <div class="step-detail"><strong>Prestin is unique:</strong> Prestin (SLC26A5) is a piezoelectric-like motor protein that changes conformation in microseconds in response to membrane voltage changes — making OHC motility the fastest known biological motor. Loss of OHCs (from noise, ototoxic drugs, or aging) causes sensorineural hearing loss.</div>
+    <div class="step-svg-wrap">
+      <svg viewBox="0 0 660 170" xmlns="http://www.w3.org/2000/svg">
+        <!-- OHC in two states -->
+        <!-- Depolarized (compressed) -->
+        <g>
+          <rect x="120" y="50" width="50" height="80" rx="8" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.5"/>
+          <!-- Prestin dots on wall -->
+          <circle cx="122" cy="65" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="122" cy="78" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="122" cy="91" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="122" cy="104" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="122" cy="117" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="168" cy="65" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="168" cy="78" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="168" cy="91" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="168" cy="104" r="3" fill="#4ade80" opacity="0.7"/>
+          <circle cx="168" cy="117" r="3" fill="#4ade80" opacity="0.7"/>
+          <text x="145" y="100" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#4ade80">compact</text>
+          <text x="145" y="148" text-anchor="middle" font-family="Lato" font-size="10" fill="#4ade80">Depolarized</text>
+          <text x="145" y="160" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">(K⁺ in → shrinks)</text>
+          <path d="M145 45 L145 38" stroke="#4ade80" stroke-width="2" marker-end="url(#arr-g2)"/>
+          <path d="M145 135 L145 142" stroke="#4ade80" stroke-width="2" marker-end="url(#arr-g2b)"/>
+          <defs>
+            <marker id="arr-g2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="270">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+            </marker>
+            <marker id="arr-g2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="90">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+            </marker>
+          </defs>
+        </g>
+        <!-- Hyperpolarized (elongated) -->
+        <g>
+          <rect x="300" y="35" width="50" height="110" rx="8" fill="rgba(232,121,161,0.12)" stroke="#e879a1" stroke-width="1.5"/>
+          <!-- Prestin dots stretched -->
+          <circle cx="302" cy="52" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="302" cy="68" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="302" cy="84" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="302" cy="100" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="302" cy="116" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="302" cy="132" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="52" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="68" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="84" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="100" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="116" r="3" fill="#e879a1" opacity="0.7"/>
+          <circle cx="348" cy="132" r="3" fill="#e879a1" opacity="0.7"/>
+          <text x="325" y="98" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#e879a1">elongated</text>
+          <text x="325" y="160" text-anchor="middle" font-family="Lato" font-size="10" fill="#e879a1">Hyperpolarized</text>
+          <text x="325" y="172" text-anchor="middle" font-family="Lato" font-size="9" fill="#7a8aaa">(K⁺ out → elongates)</text>
+        </g>
+        <!-- Prestin label -->
+        <text x="80" y="88" text-anchor="middle" font-family="Lato" font-size="10" fill="#4ade80">• prestin</text>
+        <text x="80" y="100" text-anchor="middle" font-family="Lato" font-size="10" fill="#4ade80">motors</text>
+        <line x1="95" y1="94" x2="120" y2="90" stroke="#4ade80" stroke-width="0.8" opacity="0.5"/>
+        <!-- Cycle arrow -->
+        <path d="M175 90 Q240 50 298 80" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr-cyc)" stroke-dasharray="5 3"/>
+        <path d="M298 100 Q240 135 175 102" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr-cyc2)" stroke-dasharray="5 3"/>
+        <defs>
+          <marker id="arr-cyc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/></marker>
+          <marker id="arr-cyc2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/></marker>
+        </defs>
+        <text x="237" y="60" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">at sound freq.</text>
+        <!-- Amplification result -->
+        <rect x="440" y="50" width="180" height="90" rx="10" fill="rgba(91,156,246,0.07)" stroke="rgba(91,156,246,0.25)" stroke-width="1"/>
+        <text x="530" y="78" text-anchor="middle" font-family="Lato" font-size="11" fill="#5b9cf6">OHC effect:</text>
+        <text x="530" y="95" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" fill="#fbbf24">×40–1000</text>
+        <text x="530" y="112" text-anchor="middle" font-family="Lato" font-size="10" fill="#7a8aaa">BM amplification</text>
+        <text x="530" y="128" text-anchor="middle" font-family="Lato" font-size="9.5" fill="#7a8aaa">sharper tuning</text>
+      </svg>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="prevStep()">← Previous</button>
+      <button class="btn" onclick="goStep(0)">↺ Start over</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── GLOSSARY ─── -->
+<div class="glossary">
+  <div class="section-label">key terms</div>
+  <div class="gloss-grid">
+    <div class="gloss-item"><div class="gloss-term">Basilar membrane</div><div class="gloss-def">A flexible structure running the length of the cochlea; its graded mechanical properties create the tonotopic frequency map.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Stereocilia</div><div class="gloss-def">Actin-filled projections atop hair cells arranged in a staircase; deflection is the first mechanical step in transduction.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Tip links</div><div class="gloss-def">Thin extracellular filaments connecting adjacent stereocilia that mechanically gate the MET channels.</div></div>
+    <div class="gloss-item"><div class="gloss-term">MET channel</div><div class="gloss-def">Mechanoelectrical transduction channel (likely TMC1/TMC2); directly gated by tip link tension — no second messengers.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Endocochlear potential</div><div class="gloss-def">+80 mV maintained by the stria vascularis in scala media; provides the electrochemical driving force for K⁺ influx.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Prestin</div><div class="gloss-def">The voltage-sensitive motor protein in the lateral membrane of outer hair cells; responsible for electromotility and active amplification.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Ribbon synapse</div><div class="gloss-def">Specialized synapse at the base of inner hair cells with a synaptic ribbon allowing sustained, high-rate vesicle release.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Tonotopy</div><div class="gloss-def">The spatial mapping of sound frequency along the auditory pathway, from cochlea to cortex — each frequency has a specific "address."</div></div>
+    <div class="gloss-item"><div class="gloss-term">Traveling wave</div><div class="gloss-def">Described by von Békésy (Nobel 1961): a hydrodynamic wave that sweeps the basilar membrane, peaking at the characteristic place for each frequency.</div></div>
+  </div>
+</div>
+
+<footer>
+  Interactive science explainer · Organ of Corti · Based on classical cochlear mechanics and contemporary MET biophysics
+</footer>
+
+<script>
+// ─── ALL VARIABLE DECLARATIONS (hoisted to avoid temporal dead zone) ────────
+// Frequency UI
+const slider    = document.getElementById('freqSlider');
+const display   = document.getElementById('freqDisplay');
+const desc      = document.getElementById('freqDesc');
+const peakRect  = document.getElementById('peak-rect');
+const peakLine  = document.getElementById('peak-line');
+const peakText  = document.getElementById('peak-text');
+const peakDot   = document.getElementById('peak-dot');
+
+// Step-3 canvas state
+let s3FreqVal  = 2000;
+let s3WaveType = 'sine';
+let s3Playing  = false;
+let s3Osc      = null;
+let s3Gain     = null;
+let s3Analyser = null;
+let s3AnimId   = null;
+let s3Phase    = 0;
+let s3AudioCtx = null;
+
+// Global tone generator state
+let audioCtx    = null;
+let oscillator  = null;
+let gainNode    = null;
+let isPlaying   = false;
+let currentWave = 'sine';
+
+// Stepper + hair cell state
+let currentStep  = 0;
+let deflected    = false;
+let deflectTimer = null;
+
+// Hair cell seaweed animation state
+let hcAnimId = null;
+let hcPaused = false;
+let hcTime   = 0;
+
+const freqDescriptions = [
+  [20, 60,    "Very low bass — felt more than heard; sub-bass frequencies."],
+  [60, 250,   "Bass range — kick drums, bass guitar, male speaking voice fundamentals."],
+  [250, 500,  "Low-mid range — warmth of music; cello, trombone, vowel formants."],
+  [500, 2000, "Mid range — speech intelligibility, most musical instruments."],
+  [2000, 4000,"Upper-mid — consonant sounds, crispness of speech; voice \"presence\"."],
+  [4000, 8000,"High range — sibilance (S, T sounds), violin overtones, cymbals."],
+  [8000, 20000,"Very high — air and shimmer; often the first frequencies lost with age."],
+];
+
+// Tonotopic position: log scale, base=20kHz at x=80, apex=20Hz at x=690
+// Position in cochlea SVG: x from 80 (base, 20kHz) to 690 (apex, 20Hz)
+function freqToX(freq) {
+  const logMin = Math.log10(20);
+  const logMax = Math.log10(20000);
+  const logF = Math.log10(Math.max(20, Math.min(20000, freq)));
+  // Inverted: high freq = left (base), low freq = right (apex)
+  const t = (logMax - logF) / (logMax - logMin);
+  return 80 + t * (690 - 80);
+}
+
+function formatFreq(f) {
+  if (f >= 1000) return (f / 1000).toFixed(f % 1000 === 0 ? 0 : 1) + 'k';
+  return f.toString();
+}
+
+function updateFreq() {
+  const f = parseInt(slider.value);
+  display.textContent = f >= 1000 ? (f/1000).toFixed(f%1000===0?0:1)+'k' : f;
+  
+  // Update slider gradient
+  const pct = ((f - 20) / (20000 - 20)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+
+  // Frequency description
+  for (const [lo, hi, text] of freqDescriptions) {
+    if (f >= lo && f < hi) { desc.textContent = text; break; }
+  }
+
+  // Update cochlea peak marker
+  const x = freqToX(f);
+  const w = 36;
+  peakRect.setAttribute('x', x - w/2);
+  peakLine.setAttribute('x1', x); peakLine.setAttribute('x2', x);
+  peakText.setAttribute('x', x);
+  peakText.textContent = formatFreq(f) + (f>=1000?'':'') + ' Hz';
+  peakDot.setAttribute('cx', x);
+
+  // Update traveling wave diagram if visible
+  updateTravelingWave(f);
+}
+
+slider.addEventListener('input', updateFreq);
+updateFreq();
+
+// ─── STEP 3: LIVE CANVAS ANIMATIONS ──────────────────────
+
+// ─── TRAVELING WAVE ────────────────────────────────────────
+// legacy stub — travelling wave now done on canvas
+function updateTravelingWave(freq) { s3FreqVal = freq; }
+
+const waveNotes = {
+  sine:     'Pure single frequency — what audiologists use for hearing tests.',
+  square:   'Rich in odd harmonics — sounds buzzy, like a retro video-game beep.',
+  triangle: 'Softer odd harmonics than square — warmer, mellower buzz.',
+  sawtooth: 'All harmonics present — bright, reedy, like a violin bow on a string.',
+};
+
+function s3SyncFreq(v) {
+  s3FreqVal = parseInt(v);
+  // sync global slider too
+  slider.value = v;
+  updateFreq();
+  document.getElementById('s3-freq-display').textContent =
+    s3FreqVal >= 1000 ? (s3FreqVal/1000).toFixed(s3FreqVal%1000===0?0:1)+'k Hz' : s3FreqVal+' Hz';
+  if (s3Osc && s3AudioCtx) s3Osc.frequency.setTargetAtTime(s3FreqVal, s3AudioCtx.currentTime, 0.008);
+}
+
+function s3SetWave(type, el) {
+  s3WaveType = type;
+  document.querySelectorAll('#s3-sine,#s3-square,#s3-triangle,#s3-sawtooth').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (s3Osc) s3Osc.type = type;
+  document.getElementById('s3-wave-note').textContent = waveNotes[type];
+  // also sync global waveform buttons without clobbering local active states
+  currentWave = type;
+  document.querySelectorAll('.wave-btn[data-wave]').forEach(b => b.classList.toggle('active', b.dataset.wave === type));
+  if (oscillator) oscillator.type = type;
+}
+
+// ── Audio context for step 3 ──
+function s3EnsureAudio() {
+  if (!s3AudioCtx) {
+    s3AudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    s3Gain = s3AudioCtx.createGain();
+    s3Gain.gain.value = 0;
+    s3Analyser = s3AudioCtx.createAnalyser();
+    s3Analyser.fftSize = 1024;
+    s3Gain.connect(s3Analyser);
+    s3Analyser.connect(s3AudioCtx.destination);
+  }
+  if (s3AudioCtx.state === 'suspended') s3AudioCtx.resume();
+}
+
+function s3StartTone() {
+  s3EnsureAudio();
+  s3Osc = s3AudioCtx.createOscillator();
+  s3Osc.type = s3WaveType;
+  s3Osc.frequency.value = s3FreqVal;
+  s3Osc.connect(s3Gain);
+  s3Osc.start();
+  const vol = parseInt(document.getElementById('s3-vol').value) / 100 * 0.55;
+  s3Gain.gain.cancelScheduledValues(s3AudioCtx.currentTime);
+  s3Gain.gain.setValueAtTime(0, s3AudioCtx.currentTime);
+  s3Gain.gain.linearRampToValueAtTime(vol, s3AudioCtx.currentTime + 0.025);
+  s3Playing = true;
+  const btn = document.getElementById('s3-playBtn');
+  btn.textContent = '■'; btn.classList.add('playing');
+}
+
+function s3StopTone() {
+  if (!s3Osc) return;
+  s3Gain.gain.cancelScheduledValues(s3AudioCtx.currentTime);
+  s3Gain.gain.setValueAtTime(s3Gain.gain.value, s3AudioCtx.currentTime);
+  s3Gain.gain.linearRampToValueAtTime(0, s3AudioCtx.currentTime + 0.03);
+  const osc = s3Osc; s3Osc = null;
+  setTimeout(() => { try { osc.stop(); osc.disconnect(); } catch(e){} }, 45);
+  s3Playing = false;
+  const btn = document.getElementById('s3-playBtn');
+  btn.textContent = '▶'; btn.classList.remove('playing');
+}
+
+function s3ToggleTone() { if (s3Playing) s3StopTone(); else s3StartTone(); }
+
+function s3SetVol(v) {
+  if (s3Gain) {
+    const vol = v / 100 * 0.55;
+    s3Gain.gain.setTargetAtTime(vol, s3AudioCtx.currentTime, 0.01);
+  }
+}
+
+// ── Canvas drawing ──
+function s3Draw() {
+  s3AnimId = requestAnimationFrame(s3Draw);
+  const twC  = document.getElementById('tw-canvas');
+  const wfC  = document.getElementById('wf-canvas');
+  if (!twC || !wfC) return;
+
+  // Resize canvases to actual pixel width
+  [twC, wfC].forEach(c => {
+    const w = c.offsetWidth * devicePixelRatio;
+    if (c.width !== w) { c.width = w; c.height = c.offsetHeight * devicePixelRatio; }
+  });
+
+  // ── Traveling wave canvas ──
+  const twCtx = twC.getContext('2d');
+  const W = twC.width, H = twC.height;
+  twCtx.clearRect(0, 0, W, H);
+
+  const pad   = 48 * devicePixelRatio;
+  const bmW   = W - pad * 2;
+  const midY  = H * 0.47;
+  const bmH   = H * 0.12;
+
+  // BM gradient background
+  const bmGrad = twCtx.createLinearGradient(pad, 0, W - pad, 0);
+  bmGrad.addColorStop(0,   'rgba(249,115,22,0.35)');
+  bmGrad.addColorStop(0.5, 'rgba(91,156,246,0.25)');
+  bmGrad.addColorStop(1,   'rgba(91,156,246,0.35)');
+  twCtx.fillStyle = bmGrad;
+  twCtx.beginPath();
+  twCtx.roundRect(pad, midY - bmH/2, bmW, bmH, 4 * devicePixelRatio);
+  twCtx.fill();
+  twCtx.strokeStyle = 'rgba(120,160,255,0.18)';
+  twCtx.lineWidth = devicePixelRatio;
+  twCtx.stroke();
+
+  // Tonotopic peak position (log scale)
+  const logMin = Math.log10(20), logMax = Math.log10(20000);
+  const logF   = Math.log10(Math.max(20, Math.min(20000, s3FreqVal)));
+  const t      = (logMax - logF) / (logMax - logMin);
+  const peakX  = pad + t * bmW;
+
+  // Envelope width scales inversely with frequency (high freq = narrow peak)
+  const envWidth = (30 + t * 90) * devicePixelRatio;
+
+  // Phase advances each frame — speed proportional to log(freq) for visual clarity
+  const speed = 0.04 + t * 0.02;
+  s3Phase -= speed;
+
+  // Draw traveling wave
+  twCtx.beginPath();
+  twCtx.lineWidth = 2.5 * devicePixelRatio;
+  const wfGrad = twCtx.createLinearGradient(pad, 0, W - pad, 0);
+  wfGrad.addColorStop(0,   '#f97316');
+  wfGrad.addColorStop(0.5, '#2dd4bf');
+  wfGrad.addColorStop(1,   '#5b9cf6');
+  twCtx.strokeStyle = '#2dd4bf';
+
+  let first = true;
+  for (let px = pad; px <= W - pad; px += 1.5) {
+    const dist  = px - peakX;
+    const env   = Math.exp(-0.5 * Math.pow(dist / envWidth, 2));
+    const xNorm = (px - pad) / bmW;
+    // Wavelength increases from base to apex (lower freq = longer wave)
+    const localK = 18 - 12 * xNorm;
+    const wave   = env * (H * 0.32) * Math.sin(localK * (px - pad) / bmW * Math.PI * 4 + s3Phase);
+    if (first) { twCtx.moveTo(px, midY + wave); first = false; }
+    else         twCtx.lineTo(px, midY + wave);
+  }
+  twCtx.stroke();
+
+  // Glow at peak
+  const glowR = twCtx.createRadialGradient(peakX, midY, 0, peakX, midY, 28 * devicePixelRatio);
+  glowR.addColorStop(0,   'rgba(45,212,191,0.55)');
+  glowR.addColorStop(1,   'rgba(45,212,191,0)');
+  twCtx.fillStyle = glowR;
+  twCtx.beginPath();
+  twCtx.arc(peakX, midY, 28 * devicePixelRatio, 0, Math.PI * 2);
+  twCtx.fill();
+
+  // Labels
+  const dpr = devicePixelRatio;
+  twCtx.fillStyle = '#7a8aaa';
+  twCtx.font = `${10*dpr}px "DM Mono", monospace`;
+  twCtx.textAlign = 'center';
+
+  const freqTicks = [[20000,'20kHz','#f97316'],[4000,'4kHz','#fbbf24'],[1000,'1kHz','#4ade80'],[250,'250Hz','#5b9cf6'],[20,'20Hz','#a78bfa']];
+  freqTicks.forEach(([f, lbl, col]) => {
+    const lf  = Math.log10(f);
+    const lt  = (logMax - lf) / (logMax - logMin);
+    const lx  = pad + lt * bmW;
+    twCtx.fillStyle = col;
+    twCtx.fillText(lbl, lx, H - 8 * dpr);
+    twCtx.strokeStyle = col;
+    twCtx.globalAlpha = 0.3;
+    twCtx.lineWidth = dpr;
+    twCtx.setLineDash([3*dpr, 3*dpr]);
+    twCtx.beginPath(); twCtx.moveTo(lx, midY + bmH/2 + 4*dpr); twCtx.lineTo(lx, H - 16*dpr); twCtx.stroke();
+    twCtx.setLineDash([]); twCtx.globalAlpha = 1;
+  });
+
+  // Peak label
+  const labelX = Math.max(pad + 30*dpr, Math.min(W - pad - 30*dpr, peakX));
+  twCtx.fillStyle = '#2dd4bf';
+  twCtx.font = `${10*dpr}px "DM Mono", monospace`;
+  twCtx.textAlign = 'center';
+  twCtx.fillText('↓ peak: ' + (s3FreqVal >= 1000 ? (s3FreqVal/1000).toFixed(1)+'k' : s3FreqVal) + ' Hz', labelX, 14*dpr);
+
+  // Base / Apex labels
+  twCtx.fillStyle = '#7a8aaa';
+  twCtx.font = `${9*dpr}px Lato, sans-serif`;
+  twCtx.textAlign = 'left';  twCtx.fillText('Base (stapes)', pad, midY - bmH/2 - 6*dpr);
+  twCtx.textAlign = 'right'; twCtx.fillText('Apex', W - pad, midY - bmH/2 - 6*dpr);
+
+  // ── Waveform canvas ──
+  const wfCtx = wfC.getContext('2d');
+  const wW = wfC.width, wH = wfC.height;
+  wfCtx.clearRect(0, 0, wW, wH);
+
+  // Grid line
+  wfCtx.strokeStyle = 'rgba(120,160,255,0.12)';
+  wfCtx.lineWidth = dpr;
+  wfCtx.beginPath(); wfCtx.moveTo(0, wH/2); wfCtx.lineTo(wW, wH/2); wfCtx.stroke();
+
+  // If we have analyser data, use it — otherwise synthesise
+  const ampH = wH * 0.42;
+  wfCtx.strokeStyle = '#38bdf8';
+  wfCtx.lineWidth = 2 * dpr;
+  wfCtx.beginPath();
+
+  if (s3Analyser && s3Playing) {
+    const buf = new Float32Array(s3Analyser.fftSize);
+    s3Analyser.getFloatTimeDomainData(buf);
+    const step = Math.floor(buf.length / wW);
+    for (let i = 0; i < wW; i++) {
+      const sample = buf[i * step] || 0;
+      const y = wH/2 - sample * ampH;
+      i === 0 ? wfCtx.moveTo(i, y) : wfCtx.lineTo(i, y);
+    }
+  } else {
+    // Draw a synthetic waveform to show the shape
+    const cycles = 4;
+    for (let i = 0; i <= wW; i++) {
+      const x = i / wW;
+      const phase = x * cycles * Math.PI * 2 + s3Phase * 2;
+      let y;
+      switch (s3WaveType) {
+        case 'square':   y = Math.sin(phase) >= 0 ? 1 : -1; break;
+        case 'triangle': y = (2/Math.PI) * Math.asin(Math.sin(phase)); break;
+        case 'sawtooth': y = 2 * (phase/(2*Math.PI) - Math.floor(0.5 + phase/(2*Math.PI))); break;
+        default:         y = Math.sin(phase);
+      }
+      const py = wH/2 - y * ampH;
+      i === 0 ? wfCtx.moveTo(i, py) : wfCtx.lineTo(i, py);
+    }
+  }
+  wfCtx.stroke();
+
+  // Waveform type label
+  wfCtx.fillStyle = '#38bdf8';
+  wfCtx.font = `${9*dpr}px "DM Mono", monospace`;
+  wfCtx.textAlign = 'left';
+  wfCtx.fillText(s3WaveType + ' wave', 8*dpr, 13*dpr);
+  wfCtx.fillStyle = '#7a8aaa';
+  wfCtx.textAlign = 'right';
+  wfCtx.fillText('pressure over time →', wW - 8*dpr, 13*dpr);
+}
+
+// Start/stop canvas loop when step 2 is active
+function s3StartLoop() { if (!s3AnimId) s3AnimId = requestAnimationFrame(s3Draw); }
+function s3StopLoop()  { if (s3AnimId) { cancelAnimationFrame(s3AnimId); s3AnimId = null; } }
+
+// Sync global freq slider → step 3 slider
+slider.addEventListener('input', () => {
+  const v = slider.value;
+  const el = document.getElementById('s3-freq');
+  if (el) { el.value = v; s3FreqVal = parseInt(v); }
+  const disp = document.getElementById('s3-freq-display');
+  if (disp) {
+    const f = parseInt(v);
+    disp.textContent = f >= 1000 ? (f/1000).toFixed(f%1000===0?0:1)+'k Hz' : f+' Hz';
+  }
+});
+
+document.addEventListener('visibilitychange', () => { if (document.hidden && s3Playing) s3StopTone(); });
+
+// ─── STEPPER ───────────────────────────────────────────────
+const STEPS = 8;
+const nav = document.getElementById('stepNav');
+
+for (let i = 0; i < STEPS; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'step-dot' + (i === 0 ? ' active' : '');
+  dot.onclick = () => goStep(i);
+  nav.appendChild(dot);
+}
+const counter = document.createElement('span');
+counter.className = 'step-counter';
+counter.id = 'stepCounter';
+counter.textContent = '1 / ' + STEPS;
+nav.appendChild(counter);
+
+function goStep(n) {
+  document.querySelectorAll('.step-card').forEach((c, i) => {
+    c.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === n);
+  });
+  document.getElementById('stepCounter').textContent = (n+1) + ' / ' + STEPS;
+  currentStep = n;
+  // Update prev button
+  document.querySelectorAll('.step-card.active .btn').forEach(b => {
+    if (b.textContent.includes('Previous')) b.disabled = n === 0;
+  });
+  // Start/stop canvas animation for step 3 (traveling wave)
+  if (n === 2) { s3FreqVal = parseInt(slider.value); s3StartLoop(); }
+  else { s3StopLoop(); if (s3Playing) s3StopTone(); }
+  // Start/stop hair cell seaweed animation for step 4
+  if (n === 4) { hcStartLoop(); }
+  else { hcStopLoop(); }
+}
+
+function nextStep() { if (currentStep < STEPS-1) goStep(currentStep + 1); }
+function prevStep() { if (currentStep > 0) goStep(currentStep - 1); }
+
+// ─── HAIR CELL SEAWEED ANIMATION ──────────────────────────
+function hcStartLoop() {
+  if (hcAnimId) return;
+  const canvas = document.getElementById('hc-canvas');
+  if (!canvas) return;
+  function loop() {
+    if (!hcPaused) hcTime += 0.022;
+    drawHairCell(canvas, hcTime);
+    hcAnimId = requestAnimationFrame(loop);
+  }
+  hcAnimId = requestAnimationFrame(loop);
+}
+
+function hcStopLoop() {
+  if (hcAnimId) { cancelAnimationFrame(hcAnimId); hcAnimId = null; }
+}
+
+function drawHairCell(canvas, t) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.offsetWidth;
+  const cssH = canvas.offsetHeight;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width  = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const w = W / dpr, h = H / dpr;
+
+  // ── Layout ───────────────────────────────────────────────
+  const cellX  = w * 0.36, cellY  = h * 0.55;
+  const cellW  = w * 0.18, cellH  = h * 0.30;
+  const baseY  = cellY;
+  const rootX  = cellX + cellW * 0.5;
+
+  // Staircase: index 0 = TALLEST on the RIGHT, index 2 = SHORTEST on LEFT
+  // Tip links connect each cilium to the one immediately to its right (lower index)
+  // so link [1→0] (mid→tall) and link [2→1] (short→mid)
+  const cilia = [
+    { xOff: +22, len: h * 0.34 },   // 0 — tallest, far right
+    { xOff:   0, len: h * 0.26 },   // 1 — mid
+    { xOff: -22, len: h * 0.18 },   // 2 — shortest, far left
+  ];
+
+  // Sinusoidal seaweed sway; rightward = positive
+  const swayAmp  = 22;
+  const swayFreq = 0.9;
+  const sway     = Math.sin(t * swayFreq * Math.PI * 2) * swayAmp;
+
+  // Channels open when deflecting RIGHT
+  const threshold = swayAmp * 0.22;
+  const chOpen    = sway > threshold;
+  const openFrac  = Math.max(0, (sway - threshold) / (swayAmp - threshold));
+
+  // Pre-compute tip positions for all cilia
+  const tips = cilia.map(c => {
+    const bx      = rootX + c.xOff;
+    const tipDisp = sway * (c.len / cilia[0].len);
+    return { bx, tx: bx + tipDisp, ty: baseY - c.len, cx1: bx + tipDisp * 0.45, cy1: baseY - c.len * 0.55 };
+  });
+
+  // ── Endolymph background ─────────────────────────────────
+  ctx.fillStyle   = 'rgba(45,212,191,0.07)';
+  ctx.strokeStyle = 'rgba(45,212,191,0.2)';
+  ctx.lineWidth   = 1;
+  ctx.beginPath(); ctx.roundRect(12, 8, w - 24, baseY - h*0.35 - 12, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2dd4bf';
+  ctx.font      = `${10}px Lato, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.fillText('Endolymph  (high K⁺, +80 mV)', 22, 26);
+
+  // ── Tectorial membrane ───────────────────────────────────
+  const tmY = baseY - cilia[0].len - h * 0.065;
+  ctx.fillStyle   = 'rgba(249,115,22,0.18)';
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth   = 1.5;
+  ctx.beginPath(); ctx.roundRect(w * 0.20, tmY - 10, w * 0.60, 16, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f97316';
+  ctx.font      = `bold ${9.5}px Lato, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Tectorial membrane', w * 0.50, tmY + 1);
+
+  // ── Hair cell body ───────────────────────────────────────
+  ctx.fillStyle   = 'rgba(232,121,161,0.15)';
+  ctx.strokeStyle = '#e879a1';
+  ctx.lineWidth   = 1.8;
+  ctx.beginPath(); ctx.roundRect(cellX, cellY, cellW, cellH, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e879a1';
+  ctx.font      = `${10}px Lato, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Inner hair cell', cellX + cellW / 2, cellY + cellH * 0.42);
+
+  // ── Auditory nerve dendrite ──────────────────────────────
+  ctx.strokeStyle = '#5b9cf6';
+  ctx.lineWidth   = 2.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(cellX + cellW * 0.5, cellY + cellH);
+  ctx.lineTo(cellX + cellW * 0.5, cellY + cellH + h * 0.085);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#5b9cf6';
+  ctx.font      = `${9}px Lato, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Auditory nerve → brain', cellX + cellW * 0.5, cellY + cellH + h * 0.085 + 13);
+
+  // ── Draw tip links BEFORE cilia so cilia paint over them ─
+  // Tip links connect each cilium to the one to its RIGHT (lower index):
+  //   link A: cilium 1 (mid) → cilium 0 (tall-right)  — right side of bundle
+  //   link B: cilium 2 (short-left) → cilium 1 (mid)  — left side of bundle
+  const tlPairs = [[1, 0], [2, 1]];   // [from, to-right]
+  const tlFrac  = 0.80;               // how far up the cilium the link attaches
+
+  for (const [fi, ti] of tlPairs) {
+    const tf = tips[fi], tt = tips[ti];
+    // Attachment points: interpolated along the bezier at tlFrac
+    const alx = cilia[fi].bx + (tf.tx - cilia[fi].bx) * tlFrac;
+    const aly  = baseY       + (tf.ty - baseY)         * tlFrac;
+    const arx  = cilia[ti].bx + (tt.tx - cilia[ti].bx) * tlFrac;
+    const ary  = baseY        + (tt.ty - baseY)         * tlFrac;
+
+    if (chOpen) {
+      // Fully ABSENT — draw nothing, not even stubs
+      // (draw a subtle ✕ in the gap to show disconnection)
+      const midX = (alx + arx) / 2, midY = (aly + ary) / 2;
+      const sz   = 5 * openFrac;
+      ctx.strokeStyle = `rgba(249,115,22,${0.6 * openFrac})`;
+      ctx.lineWidth   = 1.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(midX - sz, midY - sz); ctx.lineTo(midX + sz, midY + sz); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(midX + sz, midY - sz); ctx.lineTo(midX - sz, midY + sz); ctx.stroke();
+    } else {
+      // CONNECTED — dashed yellow line
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth   = 1.8; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(alx, aly); ctx.lineTo(arx, ary); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // ── Draw each cilium ────────────────────────────────────
+  for (let ci = 0; ci < cilia.length; ci++) {
+    const c  = cilia[ci];
+    const tp = tips[ci];
+
+    // Seaweed bezier curve
+    ctx.beginPath();
+    ctx.moveTo(tp.bx, baseY);
+    ctx.quadraticCurveTo(tp.cx1, tp.cy1, tp.tx, tp.ty);
+    ctx.strokeStyle = '#e879a1';
+    ctx.lineWidth   = 3.5;
+    ctx.lineCap     = 'round';
+    ctx.setLineDash([]);
+    ctx.stroke();
+
+    // Tip dot
+    ctx.beginPath(); ctx.arc(tp.tx, tp.ty, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e879a1'; ctx.fill();
+
+    // MET channel on TALLEST (ci=0) and MID (ci=1) cilia — the ones that
+    // pull on the tip links and open when deflecting right
+    if (ci === 0 || ci === 1) {
+      const metW = 18, metH = 11;
+      ctx.fillStyle   = chOpen ? `rgba(74,222,128,${0.35 + openFrac * 0.45})` : 'rgba(91,156,246,0.22)';
+      ctx.strokeStyle = chOpen ? `rgba(74,222,128,${0.8  + openFrac * 0.2})`  : '#5b9cf6';
+      ctx.lineWidth   = 1.8; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.roundRect(tp.tx - metW / 2, tp.ty - 5, metW, metH, 3); ctx.fill(); ctx.stroke();
+      // MET label below channel box
+      ctx.fillStyle = chOpen ? `rgba(74,222,128,${0.9})` : '#5b9cf6';
+      ctx.font      = `bold ${8}px "DM Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText('MET', tp.tx, tp.ty + 16);
+    }
+  }
+
+  // ── Ion particles from tallest (ci=0) and mid (ci=1) ────
+  if (chOpen) {
+    const ionSources = [tips[0], tips[1]];
+    const endX = cellX + cellW * 0.5;
+    const endY = cellY + cellH * 0.28;
+    const nPart = 3;
+
+    for (let si = 0; si < ionSources.length; si++) {
+      const src = ionSources[si];
+      for (let p = 0; p < nPart; p++) {
+        const phase = ((t * 1.6 + (si * nPart + p) / (ionSources.length * nPart)) % 1);
+        const px    = src.tx + (endX - src.tx) * phase;
+        const py    = src.ty + (endY - src.ty) * phase;
+        const alpha = openFrac * Math.sin(phase * Math.PI);
+        ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(45,212,191,${alpha})`; ctx.fill();
+      }
+    }
+
+    // Ion label above tallest cilium tip (far right)
+    ctx.fillStyle = `rgba(45,212,191,${Math.min(1, openFrac * 1.4)})`;
+    ctx.font      = `bold ${9}px "DM Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText('K⁺  Ca²⁺', tips[0].tx + 2, tips[0].ty - 14);
+    ctx.font      = `${8}px "DM Mono", monospace`;
+    ctx.fillText('flowing in ↓', tips[0].tx + 2, tips[0].ty - 4);
+  }
+
+  // ── Status panel (right side) — well separated labels ───
+  const panX  = w * 0.80;
+  const panY0 = h * 0.22;   // top of panel
+
+  // Background box — taller to accommodate spaced labels
+  ctx.fillStyle   = chOpen ? `rgba(74,222,128,${0.08 + openFrac * 0.06})` : 'rgba(239,68,68,0.07)';
+  ctx.strokeStyle = chOpen ? '#4ade80'                                      : '#ef4444';
+  ctx.lineWidth   = 1.3;
+  ctx.beginPath(); ctx.roundRect(panX - 62, panY0, 124, 92, 10); ctx.fill(); ctx.stroke();
+
+  // "MET Channels" title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#d6dff0';
+  ctx.font      = `${10}px "DM Mono", monospace`;
+  ctx.fillText('MET Channels', panX, panY0 + 18);
+
+  // OPEN / CLOSED — green for open, red for closed
+  ctx.font      = `bold ${15}px "DM Mono", monospace`;
+  ctx.fillStyle = chOpen ? '#4ade80' : '#ef4444';
+  ctx.fillText(chOpen ? 'OPEN' : 'CLOSED', panX, panY0 + 38);
+
+  // Tip link state — line 3, well below
+  ctx.font      = `${8.5}px Lato, sans-serif`;
+  ctx.fillStyle = chOpen ? 'rgba(249,115,22,0.9)' : '#fbbf24';
+  ctx.fillText(chOpen ? 'tip links: absent' : 'tip links: intact', panX, panY0 + 56);
+
+  // Sway direction — line 4
+  ctx.font      = `${8.5}px Lato, sans-serif`;
+  ctx.fillStyle = '#7a8aaa';
+  const dirLabel = sway >  3 ? '→ deflecting right' :
+                   sway < -3 ? '← returning left'   : '↔ near rest';
+  ctx.fillText(dirLabel, panX, panY0 + 72);
+
+  // Ion flux note — line 5
+  ctx.font      = `${8}px Lato, sans-serif`;
+  ctx.fillStyle = chOpen ? `rgba(45,212,191,${0.6 + openFrac * 0.4})` : 'rgba(120,160,255,0.4)';
+  ctx.fillText(chOpen ? 'K⁺ / Ca²⁺ influx active' : 'no ion influx', panX, panY0 + 85);
+
+  // ── Pressure wave indicator (left side) ─────────────────
+  const wvX = w * 0.09, wvY = h * 0.50;
+  ctx.fillStyle = '#7a8aaa';
+  ctx.font      = `${9}px Lato, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('pressure', wvX, wvY - 10);
+  ctx.fillText('wave', wvX, wvY + 2);
+
+  const arrowLen = 22;
+  const arrowDX  = (sway / swayAmp) * arrowLen;
+  ctx.strokeStyle = 'rgba(120,160,255,0.6)';
+  ctx.lineWidth   = 2; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(wvX - arrowDX, wvY + 18);
+  ctx.lineTo(wvX + arrowDX, wvY + 18);
+  ctx.stroke();
+  if (Math.abs(sway) > 3) {
+    const ax = wvX + arrowDX, ay = wvY + 18;
+    const dir = arrowDX > 0 ? 1 : -1;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - dir * 8, ay - 5); ctx.lineTo(ax - dir * 8, ay + 5); ctx.closePath();
+    ctx.fillStyle = 'rgba(120,160,255,0.6)'; ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// Start / stop the seaweed animation when step 4 is active
+const hcCanvas = document.getElementById('hc-canvas');
+if (hcCanvas) {
+  hcCanvas.addEventListener('click', () => { hcPaused = !hcPaused; });
+}
+
+// Initial traveling wave for default freq
+updateTravelingWave(2000);
+
+// ─── TONE GENERATOR (Web Audio API) ───────────────────────
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0.4;
+    gainNode.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function startTone() {
+  ensureAudio();
+  oscillator = audioCtx.createOscillator();
+  oscillator.type = currentWave;
+  oscillator.frequency.setValueAtTime(parseInt(slider.value), audioCtx.currentTime);
+  oscillator.connect(gainNode);
+  // Soft fade-in to avoid click
+  gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+  gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+  const targetVol = parseInt(document.getElementById('vol-slider').value) / 100 * 0.6;
+  gainNode.gain.linearRampToValueAtTime(targetVol, audioCtx.currentTime + 0.02);
+  oscillator.start();
+  isPlaying = true;
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '■';
+  btn.classList.add('playing');
+}
+
+function stopTone() {
+  if (!oscillator) return;
+  // Soft fade-out
+  gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+  gainNode.gain.setValueAtTime(gainNode.gain.value, audioCtx.currentTime);
+  gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.03);
+  const osc = oscillator;
+  oscillator = null;
+  isPlaying = false;
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '▶';
+  btn.classList.remove('playing');
+  btn.disabled = true;
+  setTimeout(() => {
+    try { osc.stop(); osc.disconnect(); } catch(e) {}
+    btn.disabled = false;
+  }, 60);
+}
+
+function toggleTone() {
+  if (oscillator) stopTone();
+  else startTone();
+}
+
+function setWave(type, el) {
+  currentWave = type;
+  document.querySelectorAll('.wave-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (oscillator) oscillator.type = type;
+}
+
+function setVolume(val) {
+  if (gainNode && audioCtx) {
+    const v = val / 100 * 0.6;
+    gainNode.gain.setTargetAtTime(v, audioCtx.currentTime, 0.01);
+  }
+}
+
+// Update oscillator frequency live as slider moves
+slider.addEventListener('input', () => {
+  if (oscillator && audioCtx) {
+    oscillator.frequency.setTargetAtTime(parseInt(slider.value), audioCtx.currentTime, 0.008);
+  }
+});
+
+// Safety: stop tone if page hidden
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && isPlaying) stopTone();
+});
+</script>
+</body>
+</html>
